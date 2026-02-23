@@ -9,6 +9,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -17,21 +18,27 @@ import frc.robot.commands.IntakeCMD.GiroIntakeCMD;
 import frc.robot.commands.IntakeCMD.IntakeColetarCMD;
 import frc.robot.commands.IntakeCMD.VoltarGiroIntakeCMD;
 import frc.robot.commands.ShooterCMD.ShooterCMD;
+import frc.robot.commands.ShooterCMD.ShooterUpCMD;
 import frc.robot.commands.ShooterCMD.UpFuelCMD;
 import frc.robot.subsystems.Intake.GiroIntakeSub;
 import frc.robot.subsystems.Intake.IntakeColetarSub;
 import frc.robot.subsystems.Shooter.ShooterSub;
+import frc.robot.subsystems.Shooter.ShooterUpSub;
 import frc.robot.subsystems.Shooter.UpFuelSub;
 import frc.robot.subsystems.swervedrive.SwerveSubsystem;
 import java.io.File;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
 
+
   GiroIntakeSub giroIntakeSub = new GiroIntakeSub();
   IntakeColetarSub intakeColetarSub = new IntakeColetarSub();
-  ShooterSub shooterSub = new ShooterSub();
-  UpFuelSub upFuelSub = new UpFuelSub();
+  ShooterUpSub shooterUpSub = new ShooterUpSub();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   final CommandXboxController driverXbox = new CommandXboxController(0);
@@ -40,8 +47,7 @@ public class RobotContainer {
       "swerve/neo"));
 
 
-  private final SendableChooser<Command> autoChooser = new SendableChooser<>();
-
+private final SendableChooser<Command> autoChooser;
   /**
    * Converts driver input into a field-relative ChassisSpeeds that is controlled
    * by angular velocity.
@@ -107,9 +113,27 @@ public class RobotContainer {
   public RobotContainer() {
     // Configure the trigger bindings
     configureBindings();
-    DriverStation.silenceJoystickConnectionWarning(true);
+    DriverStation.silenceJoystickConnectionWarning(true); 
 
-    //
+    //Autônomo
+    autoChooser = AutoBuilder.buildAutoChooser();
+    SmartDashboard.putData("Auto Chooser", autoChooser);
+
+    NamedCommands.registerCommand(
+    "GirarIntake",
+    new GiroIntakeCMD(giroIntakeSub, OperatorConstants.posicaoGiro)
+);
+
+NamedCommands.registerCommand(
+    "IntakeColetar",
+    new IntakeColetarCMD(intakeColetarSub, OperatorConstants.powerIntakeColetar)
+);
+
+NamedCommands.registerCommand(
+    "Shooter",
+    new ShooterUpCMD(shooterUpSub,OperatorConstants.powerShooterAuto,OperatorConstants.powerUpFuelAuto)
+);
+
   }
 
   private void configureBindings() {
@@ -130,18 +154,13 @@ public class RobotContainer {
     //  drivebase.setDefaultCommand(
     //     drivebase.driveFieldOriented(driveAngularVelocity)); 
 
-    // Shooter Buttons
-    driverXbox.rightBumper().toggleOnTrue(new UpFuelCMD(upFuelSub, OperatorConstants.powerUpFuel)); //Vortex
-
-    driverXbox.leftBumper().toggleOnTrue(new ShooterCMD(shooterSub, OperatorConstants.powerShooter)); //Arremar
-
     
     // Intake Buttons
-    driverXbox.a().onTrue(new GiroIntakeCMD(giroIntakeSub, OperatorConstants.posicaoGiro)); //LevantarIntake
-    driverXbox.b().onTrue(new VoltarGiroIntakeCMD(giroIntakeSub, OperatorConstants.posicaoZero)); //Volta Intake POSIÇÃO 0
-    driverXbox.y().toggleOnTrue(new IntakeColetarCMD(intakeColetarSub, OperatorConstants.powerIntakeColetar)); //Girar para coletar
+    driverXbox.rightBumper().onTrue(new GiroIntakeCMD(giroIntakeSub, OperatorConstants.posicaoGiro)); //LevantarIntake
+    driverXbox.leftBumper().onTrue(new VoltarGiroIntakeCMD(giroIntakeSub, OperatorConstants.posicaoZero)); //Volta Intake POSIÇÃO 0
+    driverXbox.rightTrigger().toggleOnTrue(new IntakeColetarCMD(intakeColetarSub, OperatorConstants.powerIntakeColetar)); //Girar para coletar
 
-    
+    driverXbox.a().toggleOnTrue(new ShooterUpCMD(shooterUpSub, OperatorConstants.powerShooter, OperatorConstants.powerUpFuel));
 
     //Settar a frente
     driverXbox.start().onTrue(

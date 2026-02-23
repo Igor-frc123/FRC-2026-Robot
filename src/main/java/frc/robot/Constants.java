@@ -43,8 +43,14 @@ public final class Constants
     //Power
     public static double powerIntakeColetar = 0.6;
     public static double powerShooter = 0.7; //NEO shooter
-    public static double powerUpFuel = 0.6
-    ; //Vortex
+    public static double powerUpFuel = 0.6; //Vortex
+
+
+    //Power Auto
+    public static double powerIntakeColetarAuto = 0.6;
+    public static double powerShooterAuto = 0.5;
+    public static double powerUpFuelAuto = 0.4;
+
 
 
     //Boolean Motor Inverted  
